@@ -7,3 +7,5 @@ build/
 \.php_cs\.cache
 /wdes-php-i18n-l10n-*.tar
 /.phpunit.result.cache
+cs-data
+phpstan-checkstyle.xml
