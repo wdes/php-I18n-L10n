@@ -32,11 +32,12 @@ class MoReader extends BasePlugin
     /**
      * Build a MoReader instance
      *
-     * @param array $options The options
+     * @param array<string,mixed> $options The options
      */
     public function __construct(array $options = [])
     {
-        $options = null;// Unused param detection
+        // This plugin takes no options
+        unset($options);
     }
 
     /**
