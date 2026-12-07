@@ -89,4 +89,27 @@ class MoReaderTest extends TestCase
         $this->assertSame('Traduis ça', $moReader->dpgettext('', '', 'Translate this'));
     }
 
+    public function testDngettextSelectsPluralTranslation(): void
+    {
+        $moReader = new MoReader();
+        $moReader->setTranslations(
+            [
+                'file' => 'fichier',
+                'files' => 'fichiers',
+            ]
+        );
+
+        $this->assertSame('fichier', $moReader->dngettext('messages', 'file', 'files', 1));
+        $this->assertSame('fichiers', $moReader->dngettext('messages', 'file', 'files', 2));
+        $this->assertSame('fichier', $moReader->dngettext('messages', 'file', 'files', 0));
+    }
+
+    public function testDngettextFallsBackToPluralMessageId(): void
+    {
+        $moReader = new MoReader();
+
+        $this->assertSame('file', $moReader->dngettext('messages', 'file', 'files', 1));
+        $this->assertSame('files', $moReader->dngettext('messages', 'file', 'files', 2));
+    }
+
 }
