@@ -29,6 +29,10 @@ jobs:
                       }
         steps:
             - uses: actions/checkout@v7
+              with:
+                  # Fetch 10 commits or Scrutinizer will throw ("Failed to retrieve commit parents. If you use a shallow git checkout, please checkout at least a depth of one."), see: RepositoryIntrospector at scrutinizer-ci/ocular GitHub repository
+                  # 10 commits is an arbitrary value that is more than 1 commit
+                  fetch-depth: 10
             - name: Use php ${{ matrix.php-version }}
               uses: shivammathur/setup-php@v2
               with:
@@ -51,3 +55,10 @@ jobs:
                   fail_ci_if_error: true # optional (default = false)
                   name: phpunit-${{ matrix.php-version }}-${{ matrix.os }}
                   token: ${{ secrets.CODECOV_TOKEN }}
+            - name: Upload Scrutinizer coverage
+              uses: sudo-bot/action-scrutinizer@latest
+              # Do not run this step on forked versions of the main repository (example: contributor forks)
+              # and only on the stable matrix jobs, .scrutinizer.yml expects exactly those runs
+              if: github.repository == 'wdes/php-I18n-L10n' && ! matrix.experimental
+              with:
+                  cli-args: "--format=php-clover build/logs/clover.xml --revision=${{ github.event.pull_request.head.sha || github.sha }}"
