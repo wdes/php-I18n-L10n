@@ -1,43 +1,61 @@
 name: Lint and analyse files
 
 permissions:
-  contents: read
+    contents: read
 
-on: [push]
+on:
+    workflow_dispatch:
+    pull_request:
+        paths:
+            - "**/*.php"
+            - "composer.json"
+            - ".github/workflows/lint-and-analyse.yml"
+    push:
+        paths:
+            - "**/*.php"
+            - "composer.json"
+            - ".github/workflows/lint-and-analyse.yml"
+
+env:
+    PHP_VERSION: "8.1"
+    # PHPStan 2 requires PHP >= 7.4, so analyse on a modern PHP
+    PHPSTAN_PHP_VERSION: "8.4"
 
 jobs:
     lint-php:
         runs-on: ubuntu-latest
         steps:
-            - uses: actions/checkout@v5
+            - uses: actions/checkout@v7
+            - name: Use php ${{ env.PHP_VERSION }}
+              uses: shivammathur/setup-php@v2
+              with:
+                  php-version: ${{ env.PHP_VERSION }}
+            - name: Validate composer.json
+              run: composer validate
             - name: Cache module
-              uses: actions/cache@v4
+              uses: actions/cache@v6
               with:
                   path: ~/.composer/cache/
                   key: composer-cache
-            - name: Setup PHP
-              uses: shivammathur/setup-php@v2
-              with:
-                  php-version: "8.1"
             - name: Install dependencies
-              run: composer install --no-interaction
+              run: composer install --no-interaction --prefer-dist --no-progress
             - name: Lint files
               run: composer run phpcs
 
     analyse-php:
         runs-on: ubuntu-latest
         steps:
-            - uses: actions/checkout@v5
+            - uses: actions/checkout@v7
+            - name: Use php ${{ env.PHPSTAN_PHP_VERSION }}
+              uses: shivammathur/setup-php@v2
+              with:
+                  php-version: ${{ env.PHPSTAN_PHP_VERSION }}
             - name: Cache module
-              uses: actions/cache@v4
+              uses: actions/cache@v6
               with:
                   path: ~/.composer/cache/
                   key: composer-cache
-            - name: Setup PHP
-              uses: shivammathur/setup-php@v2
-              with:
-                  php-version: "8.1"
             - name: Install dependencies
-              run: composer install --no-interaction
+              run: composer install --no-interaction --prefer-dist --no-progress
             - name: Analyse files
               run: composer run phpstan

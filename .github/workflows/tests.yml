@@ -1,9 +1,12 @@
 name: Run tests
 
 permissions:
-  contents: read
+    contents: read
 
-on: [push]
+on:
+    workflow_dispatch:
+    pull_request:
+    push:
 
 jobs:
     test-php:
@@ -11,22 +14,28 @@ jobs:
         runs-on: ${{ matrix.os }}
         continue-on-error: ${{ matrix.experimental }}
         strategy:
+            fail-fast: false
             matrix:
-                php-version: ["8.1", "8.2", "8.3", "8.4", "8.5"]
+                php-version: ["8.1", "8.2", "8.3", "8.4", "8.5", "8.6"]
                 os: [ubuntu-latest]
                 experimental: [false]
-                composer-options: ['']
+                composer-options: [""]
                 include:
-                    - { php-version: 'nightly', composer-options: '--ignore-platform-req=php+', experimental: true, os: ubuntu-latest }
+                    - {
+                          php-version: "nightly",
+                          composer-options: "--ignore-platform-req=php+",
+                          experimental: true,
+                          os: ubuntu-latest,
+                      }
         steps:
-            - uses: actions/checkout@v5
+            - uses: actions/checkout@v7
             - name: Use php ${{ matrix.php-version }}
               uses: shivammathur/setup-php@v2
               with:
                   php-version: ${{ matrix.php-version }}
                   coverage: pcov
             - name: Cache module
-              uses: actions/cache@v4
+              uses: actions/cache@v6
               with:
                   path: ~/.composer/cache/
                   key: composer-cache
@@ -35,6 +44,10 @@ jobs:
             - name: Run php tests
               run: composer run phpunit
             - name: Send coverage
-              uses: codecov/codecov-action@v4
+              uses: codecov/codecov-action@v7
               with:
+                  files: ./build/logs/clover.xml
+                  flags: php
+                  fail_ci_if_error: true # optional (default = false)
+                  name: phpunit-${{ matrix.php-version }}-${{ matrix.os }}
                   token: ${{ secrets.CODECOV_TOKEN }}
