@@ -337,7 +337,7 @@ class MoReader extends BasePlugin
      */
     public function dngettext(string $domain, string $msgId, string $msgIdPlural, int $number): string
     {
-        return self::idOrFind($msgId);
+        return $this->ngettext($msgId, $msgIdPlural, $number);
     }
 
     /**
