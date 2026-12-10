@@ -385,7 +385,7 @@ class MoReader extends BasePlugin
      */
     public function dpgettext(string $domain, string $msgctxt, string $msgId): string
     {
-        return self::idOrFind($msgId);
+        return $this->pgettext($msgctxt, $msgId);
     }
 
     /**
@@ -409,6 +409,11 @@ class MoReader extends BasePlugin
      */
     public function pgettext(string $msgctxt, string $msgId): string
     {
+        $contextualId = $msgctxt . "\x04" . $msgId;
+        if (array_key_exists($contextualId, $this->translations)) {
+            return $this->translations[$contextualId];
+        }
+
         return self::idOrFind($msgId);
     }
 
