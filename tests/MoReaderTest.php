@@ -112,4 +112,36 @@ class MoReaderTest extends TestCase
         $this->assertSame('files', $moReader->dngettext('messages', 'file', 'files', 2));
     }
 
+    public function testContextAwareTranslation(): void
+    {
+        $moReader = new MoReader();
+        $moReader->setTranslations(
+            [
+                'Open' => 'Ouvrir',
+                "verb\x04Open" => 'Ouvrir le fichier',
+                "adjective\x04Open" => 'Ouvert',
+                "empty\x04Open" => '',
+            ]
+        );
+
+        $this->assertSame('Ouvrir le fichier', $moReader->pgettext('verb', 'Open'));
+        $this->assertSame('Ouvert', $moReader->pgettext('adjective', 'Open'));
+        $this->assertSame('', $moReader->pgettext('empty', 'Open'));
+        $this->assertSame('Ouvrir le fichier', $moReader->dpgettext('messages', 'verb', 'Open'));
+        $this->assertSame('Ouvert', $moReader->dpgettext('messages', 'adjective', 'Open'));
+        $this->assertSame('Ouvrir', $moReader->gettext('Open'));
+    }
+
+    public function testContextAwareTranslationFallback(): void
+    {
+        $moReader = new MoReader();
+        $moReader->setTranslations(['Open' => 'Ouvrir']);
+
+        $this->assertSame('Ouvrir', $moReader->pgettext('unknown', 'Open'));
+        $this->assertSame('Ouvrir', $moReader->pgettext('', 'Open'));
+        $this->assertSame('Ouvrir', $moReader->dpgettext('messages', 'unknown', 'Open'));
+        $this->assertSame('Close', $moReader->pgettext('unknown', 'Close'));
+        $this->assertSame('Close', $moReader->dpgettext('messages', 'unknown', 'Close'));
+    }
+
 }
